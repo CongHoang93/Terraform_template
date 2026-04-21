@@ -1,5 +1,7 @@
 ---
-artifactory_user: "sang.van.ext@yunextraffic.com"
-artifactory_password: "CHANGE_ME"
+artifactory_user: "conghoang.ext@yunextraffic.com"
+# artifactory_password: "CHANGE_ME"
+
+artifactory_password: "Change_PASSWORD"
 install_k3s_script: "/opt/00_k3s/install_k3s.sh"
 
