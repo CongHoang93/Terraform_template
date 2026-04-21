@@ -1,0 +1,6 @@
+---
+- include: install.yml
+- include: config_primary.yml
+  when: postgresql_role == "primary"
+- include: config_replica.yml
+  when: postgresql_role == "replica"

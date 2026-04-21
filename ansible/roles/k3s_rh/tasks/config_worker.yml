@@ -1,0 +1,12 @@
+---
+- name: Join k3s worker node to cluster
+  ansible.builtin.shell: |
+    K3S_URL=https://{{ hostvars[groups['k3s'][0]].ansible_host }}:6443 \
+    K3S_TOKEN={{ hostvars[groups['k3s'][0]]['k3s_token_fact'] }} \
+    {{ install_k3s_script }}
+  register: k3s_worker_join_status
+  ignore_errors: no
+
+- name: Display woker join output
+  ansible.builtin.debug:
+    msg: "{{ k3s_worker_join_status.stdout }}"  

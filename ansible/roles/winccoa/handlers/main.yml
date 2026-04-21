@@ -1,0 +1,5 @@
+---
+- name: Restart winccoa
+  service:
+    name: winccoa
+    state: restarted

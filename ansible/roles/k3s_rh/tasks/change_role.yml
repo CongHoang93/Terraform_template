@@ -1,0 +1,11 @@
+---
+- name: Label worker nodes dynamically
+  command: kubectl label node {{ item }} node-role.kubernetes.io/worker=worker
+  with_items: "{{ groups['k3s_worker'] }}"
+  register: label_results
+  become: false
+  
+- name: Show the results of labeling
+  debug:
+    msg: "{{ item.item }} labeled successfully: {{ item.stdout }}"
+  with_items: "{{ label_results.results }}"

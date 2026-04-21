@@ -1,0 +1,28 @@
+---
+
+#join node
+- name: Install K3S master2 with token
+  shell: |
+    INSTALL_K3S_SKIP_DOWNLOAD=true INSTALL_K3S_EXEC="--server https://{{ hostvars[groups['k3s'][0]].ansible_host }}:6443 \
+    --token {{ hostvars[groups['k3s'][0]]['k3s_token_fact'] }} \
+    --disable=traefik \
+    --tls-san=127.0.0.1 \
+    --tls-san=10.138.0.8 \
+    --tls-san=10.138.0.4 \
+    --tls-san=10.138.0.5 \
+    --tls-san=10.138.0.6 \
+    --tls-san=10.138.0.7 \
+    --tls-san=10.138.1.10 \
+    --tls-san=13.236.95.11 \
+    --write-kubeconfig-mode=644 \
+    --cluster-cidr=192.168.0.0/16 \
+    --disable-network-policy \
+    --flannel-backend=none"  {{ install_k3s_script }}
+  args:
+    executable: /bin/bash
+  register: k3s_master2_install_status
+  ignore_errors: no
+
+- name: Display join master2 output
+  ansible.builtin.debug:
+    msg: "{{ k3s_master2_install_status.stdout }}"  

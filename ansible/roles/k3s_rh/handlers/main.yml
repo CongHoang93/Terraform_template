@@ -1,0 +1,9 @@
+---
+- name: Restart k3s
+  service:
+    name: k3s
+    state: restarted
+- name: Stop k3s
+  service:
+    name: k3s
+    state: stopped

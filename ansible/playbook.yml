@@ -1,0 +1,24 @@
+---
+- name: PostgreSQL 16 Replication Setup
+  hosts: db
+  become: true
+  roles:
+    - postgresql
+  tags:
+    - db
+
+- name: k3s cluster Setup
+  hosts: k3s
+  become: true
+  roles:
+    - k3s_rh
+  tags:
+    - k3s
+
+- name: WinCC OA Setup
+  hosts: winccoa
+  become: true
+  roles:
+    - winccoa
+  tags:
+    - winccoa

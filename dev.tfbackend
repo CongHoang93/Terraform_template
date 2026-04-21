@@ -1,0 +1,6 @@
+#backend configuration
+bucket = "wht-dev-backend"
+region = "ap-southeast-2"
+profile = "443370672362_AdministratorAccess"
+key = "wht-dev-be.tfstate"
+dynamodb_table = "wht-dev-backend"

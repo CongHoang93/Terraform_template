@@ -1,0 +1,33 @@
+---
+- name: Set hostname
+  ansible.builtin.command: "hostnamectl set-hostname {{ winccoa_role }}"
+
+- name: Download WinCC OA file from Artifactory using credentials
+  ansible.builtin.get_url:
+    url: "https://artifactory.mocca.yunextraffic.cloud/artifactory/its-dev/yunex/wincc-pkg/WinCCOA-3.20.3-rhel.x86_64.zip"
+    dest: "/opt/WinCCOA-3.20.3-rhel.x86_64.zip"
+    url_username: "{{ artifactory_user }}"
+    url_password: "{{ artifactory_password }}"
+    force: yes  # Download file even if it already exists
+
+- name: Extract WinCCOA-3.20.3-rhel.x86_64.zip file
+  unarchive:
+    src: /opt/WinCCOA-3.20.3-rhel.x86_64.zip
+    dest: /opt/WinCC_OA
+    remote_src: yes
+  
+- name: Disable SELinux immediately
+  ansible.builtin.command: setenforce 0
+  ignore_errors: yes 
+
+- name: Change SELINUX to disabled in /etc/selinux/config
+  ansible.builtin.lineinfile:
+    path: /etc/selinux/config
+    regexp: '^SELINUX='
+    line: 'SELINUX=disabled'
+    state: present 
+
+- name: Install WinCC OA
+  ansible.builtin.shell: |
+    rpm -ivh /opt/WinCC_OA/*.rpm
+  ignore_errors: yes

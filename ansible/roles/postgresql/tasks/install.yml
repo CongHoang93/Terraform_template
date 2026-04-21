@@ -1,0 +1,38 @@
+---
+- name: Set hostname
+  ansible.builtin.command: "hostnamectl set-hostname {{ postgresql_role }}"
+
+- name: Download postgresql16 file from Artifactory using credentials
+  ansible.builtin.get_url:
+    url: "https://artifactory.mocca.yunextraffic.cloud/artifactory/its-dev/yunex/postgresql16/postgresql-16-packages.tar.gz"
+    dest: "/opt/postgresql-16-packages.tar.gz"
+    url_username: "{{ artifactory_user }}"
+    url_password: "{{ artifactory_password }}"
+    force: yes  # Download file even if it already exists
+
+- name: Extract postgresql-16-packages.tar.gz file
+  unarchive:
+    src: /opt/postgresql-16-packages.tar.gz
+    dest: /opt/
+    remote_src: yes
+  
+- name: Disable SELinux immediately
+  ansible.builtin.command: setenforce 0
+  ignore_errors: yes 
+
+- name: Change SELINUX to disabled in /etc/selinux/config
+  ansible.builtin.lineinfile:
+    path: /etc/selinux/config
+    regexp: '^SELINUX='
+    line: 'SELINUX=disabled'
+    state: present 
+
+<<<<<<< HEAD
+- name: Install K3s only on master1 node
+=======
+- name: Install postgresql
+>>>>>>> 073af7063b77f7cc90932d5be641b4bd9d521fb1
+  ansible.builtin.shell: |
+    rpm -ivh /opt/postgresql-packages/*.rpm
+  ignore_errors: yes
+

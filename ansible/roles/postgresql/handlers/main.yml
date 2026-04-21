@@ -1,0 +1,5 @@
+---
+- name: Restart PostgreSQL
+  service:
+    name: postgresql-17
+    state: restarted

@@ -1,0 +1,71 @@
+---
+<<<<<<< HEAD
+- name: Ensure the data directory is empty
+=======
+# - name: Ensure the data directory is empty
+#   become: true
+#   become_user: postgres
+#   file:
+#     path: "{{ data_directory }}"
+#     state: absent
+
+- name: Recreate the data directory
+>>>>>>> 073af7063b77f7cc90932d5be641b4bd9d521fb1
+  become: true
+  become_user: postgres
+  file:
+    path: "{{ data_directory }}"
+<<<<<<< HEAD
+    state: absent
+
+- name: Recreate the data directory
+  become: true
+  become_user: postgres
+  file:
+    path: "{{ data_directory }}"
+=======
+>>>>>>> 073af7063b77f7cc90932d5be641b4bd9d521fb1
+    state: directory
+    owner: postgres
+    group: postgres
+    mode: '0755'
+
+- name: Run PostgreSQL 16 initdb 
+  ansible.builtin.shell: /usr/pgsql-16/bin/postgresql-16-setup initdb
+
+- name: Allow replication connections in pg_hba.conf (Primary Server)
+  template:
+    src: pg_hba.conf.j2
+    dest: "/tmp/pg_hba.conf"
+
+- name: append the pg_hba.conf file
+  shell: |
+    sudo cat /tmp/pg_hba.conf >> {{ data_directory }}/pg_hba.conf
+  args:
+    warn: false  # Disable warning about the use of shell
+
+- name: Update PostgreSQL configuration for replication (Primary Server)
+  template:
+    src: postgresql.conf.j2
+    dest: "{{ data_directory }}/postgresql.conf"
+
+- name: enable PostgreSQL 16 
+  ansible.builtin.shell: sudo systemctl enable postgresql-16
+
+- name: start PostgreSQL 16  
+  ansible.builtin.shell: sudo systemctl start postgresql-16
+
+- name: restart PostgreSQL 16  
+  ansible.builtin.shell: sudo systemctl restart postgresql-16  
+
+- name: Create db user
+  community.postgresql.postgresql_user:
+    state: present
+    name: "{{ postgres_user }}"
+    password: "{{ postgres_password }}"
+    role_attr_flags: REPLICATION
+    # login_host: "127.0.0.1"
+    # login_user: "postgres"
+    # db: "postgres"
+  become: true
+  become_user: postgres

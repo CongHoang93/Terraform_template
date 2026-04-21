@@ -1,0 +1,40 @@
+---
+- name: Stop PostgreSQL on Replica Server
+  become: true
+  service:
+    name: postgresql-{{ postgres_version }}
+    state: stopped
+- name: Ensure the data directory is empty
+  become: true
+  become_user: postgres
+  file:
+    path: "{{ replica_data_directory }}"
+    state: absent
+
+- name: Recreate the data directory
+  become: true
+  become_user: postgres
+  file:
+    path: "{{ replica_data_directory }}"
+    state: directory
+    owner: postgres
+    group: postgres
+    mode: '0700'
+
+- name: Synchronize data directory from Primary to Replica
+  become: true
+  # become_user: postgres
+  # environment:
+  #   PGPASSFILE: "/var/lib/postgresql/.pgpass"
+  shell: |
+    sudo -u postgres pg_basebackup -h {{ primary_ip }} -D {{ replica_data_directory }} -U {{ postgres_user }} -P -R
+
+- name: enable PostgreSQL 16 
+  ansible.builtin.shell: sudo systemctl enable postgresql-16
+
+- name: restart PostgreSQL 16  
+<<<<<<< HEAD
+  ansible.builtin.shell: sudo systemctl restart postgresql-16  
+=======
+  ansible.builtin.shell: sudo systemctl restart postgresql-16    
+>>>>>>> 073af7063b77f7cc90932d5be641b4bd9d521fb1

@@ -1,0 +1,10 @@
+---
+postgres_version: "16"
+postgres_user: "replicator"
+postgres_password: "axzlkAoyRW123"
+data_directory: "/var/lib/pgsql/{{ postgres_version }}/data"
+replica_data_directory: "/var/lib/pgsql/{{ postgres_version }}/data"
+primary_ip: "10.138.1.70"
+replica_ip: "10.138.1.100"
+artifactory_user: "conghoang.ext@yunextraffic.com"
+artifactory_password: "CHANGE_ME"
